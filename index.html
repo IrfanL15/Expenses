@@ -221,7 +221,7 @@ try{await dl.save({filename:"expenses-backup.csv",data:"\ufeff"+rows.map(r=>r.ma
 data=local.get();$("status").textContent="Saved on this phone. Works offline.";
 $("app").disabled=false;show();
 navigator.storage?.persist?.();
-if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!rl){rl=true;location.reload()}});addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{}))}
 show();
 {const P=(a,r=92)=>{const t=a*Math.PI/180;return(100+r*Math.cos(t)).toFixed(2)+" "+(100+r*Math.sin(t)).toFixed(2)};
 for(let i=0;i<10;i++){const p=document.createElementNS("http://www.w3.org/2000/svg","path"),a=-90+i*36+2;p.setAttribute("d",`M ${P(a)} A 92 92 0 0 1 ${P(a+32)}`);p.setAttribute("pathLength","1");p.setAttribute("class","seg");p.style.setProperty("--i",i);$("segs").append(p)}calc()}
