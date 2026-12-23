@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Expense Tracker</title>
+<meta name="theme-color" content="#0f1b19">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#eef3f1;--card:#fff;--ink:#14302b;--mute:#587069;--line:#cfddd8;--accent:#0b6e5f;--bad:#b3261e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1b19;--card:#172824;--ink:#e6f1ed;--mute:#98b0a9;--line:#2c433d;--accent:#5fcdb5;--bad:#ff9a92;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1b19;--card:#172824;--ink:#e6f1ed;--mute:#98b0a9;--line:#2c433d;--accent:#5fcdb5;--bad:#ff9a92;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:760px;margin:auto;padding:16px}h1{font-size:19.4px;margin:0}h2{font-size:14px;margin:0 0 8px}
+header,.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+input,select{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0;width:100%}
+input{text-align:right}select{width:auto;font-size:13px}:focus-visible{outline:2px solid var(--accent)}
+nav{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:12px 0}
+nav button{font:inherit;font-size:13px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer}
+nav button[aria-pressed=true]{background:var(--accent);color:var(--card)}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+label.row{margin:6px 0}label.row input{width:150px}
+.big{font-size:30px;font-weight:700;color:var(--accent)}.neg{color:var(--bad)!important}.bal{font-size:16px;color:var(--accent);align-items:center}.hd{align-items:center}.clr{font:inherit;font-size:10px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}
+.mute{color:var(--mute);font-size:12px}#status{font-size:11px}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.days label{font-size:11.6px;color:var(--mute)}
+#cats,#pay,#spl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#cats button,#pay button,#spl button{font:inherit;font-size:11px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}#cats button[aria-checked=true],#pay button[aria-checked=true],#spl button[aria-checked=true]{background:var(--accent);color:var(--card);border-color:var(--accent)}
+section.now{border:2px solid var(--accent)}
+@media(max-width:480px){.days{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><main>
+<header><h1>Expense Tracker</h1><select id="year" aria-label="Year"></select></header>
+<nav id="months"></nav>
+<p class="mute" id="status" role="status">Loading your data…</p>
+<fieldset id="app" style="border:0;padding:0;margin:0;min-width:0" disabled>
+<section><div class="mute" id="todayl"></div><div class="big" id="today"></div><div class="mute" id="todayd"></div></section>
+
+<section><div class="mute">Left to spend this month</div><div class="big" id="final"></div><div class="mute" id="summary"></div></section>
+<section><h2 style="font-size:16px">Income and savings</h2>
+<label class="row">Salary<input data-k="gaji" inputmode="decimal"></label>
+<label class="row">Savings (%)<input data-k="rate" inputmode="decimal" placeholder="10"></label>
+<div class="row"><span>Savings this month</span><b id="save"></b></div>
+<div class="row"><span>Total savings this year</span><b id="total"></b></div>
+<div class="row"><span>Net (after savings)</span><b id="bersih"></b></div></section>
+<section><h2 style="font-size:16px">Commitments</h2><div id="commit"></div>
+<div class="row"><span>Total</span><b id="ctotal"></b></div></section>
+<section><div class="row" style="margin-bottom:8px"><h2 style="margin:0;font-size:16px">Add spending</h2><label style="display:flex;align-items:center;gap:8px">Day<input id="qday" inputmode="numeric" style="width:80px"></label></div><div class="mute">Category</div><div id="cats" role="radiogroup" aria-label="Category"></div><div style="display:flex;flex-wrap:wrap;justify-content:space-between;max-width:420px;gap:4px 16px"><div><div class="mute">Paid with</div><div id="pay" role="radiogroup" aria-label="Paid with"></div></div><div style="min-width:150px"><div class="mute">Split</div><div id="spl" role="radiogroup" aria-label="Split purchase"></div></div></div><label class="row">Amount (RM)<input id="qamt" inputmode="decimal"></label><button id="qadd" type="button" style="font:inherit;width:100%;padding:8px;border:0;border-radius:6px;background:var(--accent);color:var(--card);cursor:pointer">Add</button><div class="mute" id="qmsg" role="status"></div></section>
+<section><h2>History</h2><div id="hist"></div><button id="undo" type="button" style="font:inherit;width:100%;padding:8px;margin:4px 0;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer">Undo last entry</button><div class="mute" id="umsg" role="status"></div></section>
+<h2>Daily spending</h2>
+<p class="mute">Type one amount, or add several like 12.50+8. Split: Auto divides purchases over RM100 evenly over that part and the parts after it. Choose Yes to split a smaller amount, or No to keep a big one in the day. Split Purchase shows the amount after splitting.</p>
+<div id="blocks"></div><button id="backup" type="button" style="font:inherit;width:100%;padding:8px;margin:4px 0;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer">Export to Excel (CSV)</button><button id="jsave" type="button" style="font:inherit;width:100%;padding:8px;margin:4px 0;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer">Save backup file</button><button id="jload" type="button" style="font:inherit;width:100%;padding:8px;margin:4px 0;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer">Restore from backup file</button><input type="file" id="jfile" accept=".json,application/json" hidden><div class="mute" id="bmsg" role="status"></div></fieldset></main>
+<script>
+const CAT=["Food","Fuel","Groceries","Mobile Data","Netball","Online Shopping","Retail","TNG"],OLD={Makan:"Food","Barang Basah":"Groceries","Barang basah":"Groceries",Minyak:"Fuel"},PAY=["CC","DB"],M="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "),C=["Kereta","Bil Api","Bil Air","Wifi","Zakat"],LBL={Kereta:"Car","Bil Api":"Electricity Bill","Bil Air":"Water Bill"},
+B=[[29,30,31,1],[2,3,4],[5,6,7],[8,9,10],[11,12,13],[14,15,16],[17,18,19],[20,21,22],[23,24,25],[26,27,28]];
+const $=i=>document.getElementById(i),cycle=d=>new Date(d.getFullYear(),d.getMonth()+(d.getDate()>=29?1:0),1);
+let now=new Date(),cur=cycle(now);
+let year=cur.getFullYear(),month=cur.getMonth(),data={},col=null;
+const key=(m=month)=>year+"-"+String(m+1).padStart(2,"0");
+const num=s=>String(s??"").replace(/,|RM|\s/gi,"").split("+").reduce((a,x)=>a+(parseFloat(x)||0),0);
+const rm=n=>(n<-0.004?"-":"")+"RM "+Math.abs(n).toLocaleString("en-MY",{minimumFractionDigits:2,maximumFractionDigits:2});
+const rate=d=>d.rate===undefined||d.rate===""?10:num(d.rate);
+const saving=d=>num(d.gaji)*rate(d)/100;
+function set(id,n){$(id).textContent=rm(n);$(id).classList.toggle("neg",n<-0.004)}
+$("commit").innerHTML=C.map(c=>`<label class="row">${LBL[c]||c}<input data-k="${c}" inputmode="decimal"></label>`).join("");
+$("blocks").innerHTML=B.map((b,i)=>`<section id="b${i}"><div class="row hd"><h2>Days ${b[0]} to ${b[b.length-1]}</h2><span style="font-size:13px">Budget <b id="t${i}"></b></span></div><div class="days">${b.map(d=>`<label>Day ${d}<input data-k="d${d}" inputmode="text"></label>`).join("")}</div><div>Split Purchase (÷${10-i})</div><div class="row" style="margin-bottom:8px"><input data-k="p${i}" inputmode="text" placeholder="Share (÷${10-i})" aria-label="Amount after splitting, Split Purchase (÷${10-i})" style="width:calc(50% - 4px);text-align:left"><span class="mute" id="s${i}"></span></div><div class="row bal"><button type="button" class="clr" data-clr="${i}">Clear entries</button><span>Balance <b id="l${i}"></b></span></div></section>`).join("");
+function left(d,i){const share=(num(d.gaji)-saving(d)-C.reduce((a,c)=>a+num(d[c]),0))/10;let c=0,sp=0;for(let j=0;j<=i;j++){sp+=num(d["p"+j])/(10-j);c+=share-sp-B[j].reduce((a,x)=>a+num(d["d"+x]),0)}return c}
+function extra(){
+const ti=B.findIndex(b=>b.includes(now.getDate())),n=left(data[cur.getFullYear()+"-"+String(cur.getMonth()+1).padStart(2,"0")]||{},ti);
+set("today",n);{const dd=data[cur.getFullYear()+"-"+String(cur.getMonth()+1).padStart(2,"0")]||{},sh=(num(dd.gaji)-saving(dd)-C.reduce((a,c)=>a+num(dd[c]),0))/10,bud=sh+(ti?left(dd,ti-1):0);$("todayd").textContent=`Budget ${rm(bud)} minus spent ${rm(bud-n)} = left ${rm(n)}`}$("todayl").textContent=`Left today, days ${B[ti][0]} to ${B[ti].at(-1)} (${M[cur.getMonth()]})`;
+const log=data[key()]?.log||[];$("hist").textContent=log.length?"":"Entries you add above appear here.";
+[...log].reverse().forEach(x=>{const row=document.createElement("div");row.className="row";const a=document.createElement("span"),b=document.createElement("span");a.textContent=`${x.day} ${M[month]}${x.note?", "+(OLD[x.note]||x.note):""}${x.pay?" · "+x.pay:""}${x.field[0]==="p"?" (split)":""}`;b.textContent=rm(x.amt);row.append(a,b);$("hist").append(row)});
+}
+function prev(){const y=month?year:year-1,m=month?month-1:11;return data[y+"-"+String(m+1).padStart(2,"0")]||{}}
+function calc(){
+const d=data[key()]||{},s=saving(d),bersih=num(d.gaji)-s,ct=C.reduce((a,c)=>a+num(d[c]),0),net=bersih-ct;
+let carry=0,spent=0,split=0;
+B.forEach((b,i)=>{const t=net/10+carry,p=num(d["p"+i]);split+=p/(10-i);{const pe=document.querySelector(`[data-k="p${i}"]`);if(pe&&pe!==document.activeElement)pe.value=p?(p/(10-i)).toFixed(2):""}const u=b.reduce((a,x)=>a+num(d["d"+x]),0)+split;$("s"+i).textContent=rm(split);carry=t-u;spent+=u;set("t"+i,t);set("l"+i,carry)});
+let tot=0;for(let m=0;m<=month;m++)tot+=saving(data[key(m)]||{});
+extra();set("save",s);set("total",tot);set("bersih",bersih);set("ctotal",ct);set("final",carry);
+$("summary").textContent=`${rm(net)} to spend after commitments, ${rm(spent)} spent. Each of the 10 parts gets ${rm(net/10)}.`;
+}
+function show(){
+[...$("months").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===month));
+const d=data[key()]||{};
+document.querySelectorAll("[data-k]").forEach(e=>e.value=d[e.dataset.k]??"");
+const here=year===cur.getFullYear()&&month===cur.getMonth(),t=now.getDate()>=29?29:now.getDate();
+B.forEach((b,i)=>$("b"+i).classList.toggle("now",here&&b.includes(t)));
+const o=prev();["gaji","Bil Api","Bil Air","Zakat"].forEach(c=>document.querySelector(`[data-k="${c}"]`).placeholder=o[c]?"Last: "+o[c]:"");
+$("umsg").textContent=$("qmsg").textContent="";
+const last=new Date(year,month,0).getDate();[29,30,31].forEach(n=>{const e=document.querySelector(`[data-k="d${n}"]`);if(e){e.disabled=n>last&&!e.value;e.placeholder=n>last?"No date":"";e.style.opacity=e.disabled?.45:1}});
+calc();
+}
+M.forEach((m,i)=>{const b=document.createElement("button");b.textContent=m;b.onclick=()=>{month=i;show()};$("months").append(b)});
+for(let y=2026;y<=2035;y++)$("year").add(new Option(y,y));
+$("year").value=year;$("year").onchange=e=>{year=+e.target.value;show()};
+const local={get(){try{return JSON.parse(localStorage.getItem("expenses"))||{}}catch{return{}}},set(){try{localStorage.setItem("expenses",JSON.stringify(data));return true}catch{return false}}};
+const dirty=new Set();let busy=false,timer;
+async function flush(){
+if(busy)return;busy=true;
+while(dirty.size){const k=dirty.values().next().value;dirty.delete(k);
+try{await col.doc(k).set({...data[k]});$("status").textContent="Saved to your account."}
+catch{dirty.add(k);$("status").textContent="Couldn’t save. Your next edit will try again.";break}}
+busy=false;
+}
+$("app").addEventListener("input",e=>{
+const f=e.target.dataset.k;if(!f)return;const k=key(),dd=data[k]??={};
+if(/^p\d$/.test(f)){if(e.isTrusted)dd[f]=e.target.value.trim()?String(+(num(e.target.value)*(10-f[1])).toFixed(2)):""}
+else dd[f]=e.target.value;
+calc();
+if(col){dirty.add(k);$("status").textContent="Saving…";clearTimeout(timer);timer=setTimeout(flush,700)}
+else $("status").textContent=local.set()?"Saved on this phone.":"This browser can’t save your entries.";
+});
+$("final").parentElement.after($("qadd").parentElement);$("qadd").parentElement.after($("hist").parentElement);$("todayl").parentElement.before($("final").parentElement);
+$("qday").value=now.getDate();
+function tick(){
+const d=new Date();if(d.toDateString()===now.toDateString())return;
+const follow=year===cur.getFullYear()&&month===cur.getMonth();
+now=d;cur=cycle(d);$("qday").value=d.getDate();
+if(follow){year=cur.getFullYear();month=cur.getMonth();$("year").value=year}
+show();
+}
+setInterval(tick,30000);document.addEventListener("visibilitychange",tick);
+let cat="Food";
+CAT.forEach(c=>{const b=document.createElement("button");b.type="button";b.textContent=c;b.setAttribute("role","radio");b.setAttribute("aria-checked",c===cat);
+b.onclick=()=>{cat=c;[...$("cats").children].forEach(x=>x.setAttribute("aria-checked",x.textContent===c))};$("cats").append(b)});
+let spl="Auto";const setSpl=v=>{spl=v;[...$("spl").children].forEach(x=>x.setAttribute("aria-checked",x.textContent===v))};
+["Auto","Yes","No"].forEach(c=>{const b=document.createElement("button");b.type="button";b.textContent=c;b.setAttribute("role","radio");b.setAttribute("aria-checked",c===spl);b.onclick=()=>setSpl(c);$("spl").append(b)});
+let pay=PAY[1];
+PAY.forEach(c=>{const b=document.createElement("button");b.type="button";b.textContent=c;b.setAttribute("role","radio");b.setAttribute("aria-checked",c===pay);
+b.onclick=()=>{pay=c;[...$("pay").children].forEach(x=>x.setAttribute("aria-checked",x.textContent===c))};$("pay").append(b)});
+$("qadd").onclick=()=>{
+const day=Number($("qday").value),amt=num($("qamt").value),i=B.findIndex(b=>b.includes(day));
+if(i<0||!(amt>0)){$("qmsg").textContent="Enter a day from 1 to 31 and an amount above 0.";return}
+const last=new Date(year,month,0).getDate();if(day>28&&day>last){$("qmsg").textContent=`There’s no day ${day} in the ${M[month]} cycle: ${M[(month+11)%12]} has ${last} days.`;return}
+const big=spl==="Yes"||(spl==="Auto"&&amt>100),f=big?"p"+i:"d"+day,el=document.querySelector(`[data-k="${f}"]`),dd=data[key()]??={};
+(dd.log??=[]).push({day,amt,note:cat,pay,field:f});
+dd[f]=dd[f]?dd[f]+"+"+amt:String(amt);if(!big)el.value=dd[f];el.dispatchEvent(new Event("input",{bubbles:true}));$("qamt").value="";setSpl("Auto");
+$("qmsg").textContent=big?`${cat} (${pay}), ${M[month]}: ${rm(amt)} split into ${10-i} equal shares of ${rm(amt/(10-i))} each.`:`${cat} (${pay}), ${M[month]}: ${rm(amt)} added to day ${day}.`;
+};
+const fire=e=>e.dispatchEvent(new Event("input",{bubbles:true}));
+$("blocks").addEventListener("click",e=>{
+const b=e.target.closest(".clr");if(!b)return;
+if(!b.dataset.arm){b.dataset.arm=1;b.textContent="Tap again to clear";clearTimeout(b._t);b._t=setTimeout(()=>{delete b.dataset.arm;b.textContent="Clear entries"},4000);return}
+clearTimeout(b._t);delete b.dataset.arm;
+const i=+b.dataset.clr,d=data[key()],fields=[...B[i].map(x=>"d"+x),"p"+i];
+b.textContent="Cleared";setTimeout(()=>{b.textContent="Clear entries"},1500);
+if(!d)return;
+fields.forEach(f=>{d[f]="";const el=document.querySelector(`[data-k="${f}"]`);if(el)el.value=""});
+d.log=(d.log||[]).filter(x=>!fields.includes(x.field));
+fire(document.querySelector(`[data-k="${fields[0]}"]`));
+});
+$("undo").onclick=()=>{const x=data[key()]?.log?.pop();if(!x){$("umsg").textContent="Nothing to undo.";return}
+const dd=data[key()],e=document.querySelector(`[data-k="${x.field}"]`),a=String(x.amt);let v=String(dd[x.field]??"");const ok=v===a||v.endsWith("+"+a);
+if(ok){v=v===a?"":v.slice(0,-a.length-1);dd[x.field]=v;if(!/^p\d$/.test(x.field))e.value=v}fire(e);
+$("umsg").textContent=ok?`Removed ${rm(x.amt)}.`:"Removed from history, but that box was edited since, so please correct it by hand."};
+const dl={save:async({filename,data,type})=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([data],{type:type||"text/csv"}));a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}};
+$("jsave").onclick=async()=>{try{await dl.save({filename:"expenses-backup-"+new Date().toISOString().slice(0,10)+".json",data:JSON.stringify({app:"expenses",v:1,data}),type:"application/json"});$("bmsg").textContent="Backup file saved. Keep it somewhere safe."}catch{$("bmsg").textContent="Backup wasn’t saved. Tap the button to try again."}};
+let pend=null;
+$("jload").onclick=()=>{if(pend){data=pend;pend=null;local.set();$("jload").textContent="Restore from backup file";show();$("bmsg").textContent="Backup restored.";return}$("jfile").click()};
+$("jfile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;try{const o=JSON.parse(await f.text());if(o.app!=="expenses"||!o.data||typeof o.data!=="object")throw 0;pend=o.data;$("jload").textContent="Tap again to replace all entries";$("bmsg").textContent=`Found ${Object.keys(o.data).length} month(s) in that file.`}catch{$("bmsg").textContent="That file isn’t a backup from this app."}};
+$("backup").onclick=async()=>{const q=v=>{v=String(v);if(/^[=+\-@]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+const rows=[["Month","Item","Amount","Note"]];
+Object.keys(data).sort().forEach(k=>{const d=data[k];Object.keys(d).forEach(f=>{if(f!=="log"&&d[f]!=="")rows.push([k,f[0]==="d"?"Day "+f.slice(1):/^p\d$/.test(f)?"Split Purchase (÷"+(10-f.slice(1))+")":{gaji:"Salary",rate:"Savings %"}[f]||LBL[f]||f,num(d[f]).toFixed(2),""])});(d.log||[]).forEach(x=>rows.push([k,"History day "+x.day,x.amt.toFixed(2),(OLD[x.note]||x.note)+(x.pay?" / "+x.pay:"")]))});
+try{await dl.save({filename:"expenses-backup.csv",data:"\ufeff"+rows.map(r=>r.map(q).join(",")).join("\r\n")});$("bmsg").textContent="Backup saved."}catch{$("bmsg").textContent="Backup wasn’t saved. Tap the button to try again."}};
+data=local.get();$("status").textContent="Saved on this phone. Works offline.";
+$("app").disabled=false;show();
+navigator.storage?.persist?.();
+if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+show();
+</script></body></html>
