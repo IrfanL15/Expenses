@@ -35,7 +35,44 @@ section.now{border:2px solid var(--accent)}
 @keyframes ring{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}to{box-shadow:0 0 0 22px transparent}}
 @keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
 @media(prefers-reduced-motion:reduce){#splash{display:none}}
-</style></head><body><div id="splash" aria-hidden="true"><div class="coin">RM</div><div class="st">Expense Tracker</div></div><main>
+#home{position:fixed;inset:0;z-index:90;background:var(--bg);overflow:auto;display:none;padding:calc(18px + env(safe-area-inset-top,0px)) 20px calc(22px + env(safe-area-inset-bottom,0px));transition:opacity .35s ease}
+#home.on{display:block}#home.out{opacity:0;pointer-events:none}
+#home .in{max-width:420px;margin:auto}
+#home .hh{display:flex;justify-content:space-between;align-items:center;font-size:15px;opacity:0}
+#hdate{color:var(--mute);font-size:13px}
+#home .gauge{position:relative;width:240px;height:240px;margin:26px auto 24px}
+#home svg{width:100%;height:100%;overflow:visible;display:block}
+#home .seg{fill:none;stroke:var(--line);stroke-width:7;stroke-opacity:var(--o,1)}
+#home .seg.e{stroke:var(--accent)}#home.ov .seg.e{stroke:var(--bad)}
+#home .disc{fill:var(--accent);transform-origin:100px 100px}#home.ov .disc{fill:var(--bad)}
+#home .orb{fill:none;stroke:var(--ink);stroke-width:7;transform-origin:100px 100px;opacity:0}
+#home .gc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--card);text-align:center;font-weight:700}
+#home .gr{font-size:36px}#home .ga{font-size:34px;opacity:0}#home .gl{font-size:13px;font-weight:600;opacity:0}
+#home .hr{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin:9px 0;opacity:0}
+#home .hr span{color:var(--mute)}
+#home .hb{display:block;width:100%;font:inherit;font-size:16px;font-weight:600;padding:14px;border-radius:10px;margin-top:12px;cursor:pointer;opacity:0}
+#hadd{background:var(--accent);color:var(--card);border:0}#hopen{background:transparent;color:var(--ink);border:1px solid var(--line)}
+@keyframes hrise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@keyframes hfade{to{opacity:1}}
+@keyframes hpop{from{transform:scale(.45);opacity:0}to{transform:none;opacity:1}}
+@keyframes hdraw{to{stroke-dashoffset:0}}@keyframes hfadeo{from{stroke-opacity:1}to{stroke-opacity:var(--o,1)}}
+@keyframes hshrink{to{font-size:14px}}
+@keyframes horbit{to{transform:rotate(360deg)}}
+#home.on .hh{animation:hrise .5s ease .15s forwards}
+#home.on .disc{animation:hpop .7s cubic-bezier(.2,.8,.2,1) both}
+#home.on .seg{stroke-dasharray:1;stroke-dashoffset:1;animation:hdraw .35s ease calc(.5s + var(--i)*.07s) forwards,hfadeo .6s ease calc(1.3s + var(--i)*.07s) both}
+#home.on .gr{animation:hshrink .5s ease .85s forwards}
+#home.on .ga{animation:hfade .4s ease 1.05s forwards}#home.on .gl{animation:hfade .4s ease 1.2s forwards}
+#home.on .orb{stroke-dasharray:5 95;animation:hfade .4s ease 1.4s forwards,horbit 6s linear 1.4s infinite}
+#home.on .r1{animation:hrise .5s ease 1.3s forwards}#home.on .r2{animation:hrise .5s ease 1.4s forwards}#home.on .r3{animation:hrise .5s ease 1.5s forwards}
+#home.on #hadd{animation:hrise .5s ease 1.6s forwards}#home.on #hopen{animation:hrise .5s ease 1.7s forwards}
+@media(prefers-reduced-motion:reduce){#home .hh,#home .hr,#home .hb,#home .ga,#home .gl{animation:none!important;opacity:1!important}#home .seg{animation:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important}#home .disc,#home .orb{animation:none!important}#home .orb{display:none}#home .gr{font-size:14px!important;animation:none!important}}
+</style></head><body><div id="splash" aria-hidden="true"><div class="coin">RM</div><div class="st">Expense Tracker</div></div><div id="home" aria-label="Summary"><div class="in"><div class="hh"><b>Expense Tracker</b><span id="hdate"></span></div>
+<div class="gauge"><svg viewBox="0 0 200 200" aria-hidden="true"><g id="segs"></g><circle class="disc" cx="100" cy="100" r="78"/><circle class="orb" cx="100" cy="100" r="92" pathLength="100"/></svg>
+<div class="gc"><div class="gr">RM</div><div class="ga" id="gamt">0.00</div><div class="gl" id="glbl">left today</div></div></div>
+<div class="hr r1"><span id="hbl">Budget</span><b id="hbv"></b></div><div class="hr r2"><span>Spent so far</span><b id="hsv"></b></div><div class="hr r3"><span id="hml">Left this month</span><b id="hmv"></b></div>
+<button type="button" class="hb" id="hadd">Add spending</button><button type="button" class="hb" id="hopen">Open tracker</button></div></div>
+<main>
 <header><h1>Expense Tracker</h1><select id="year" aria-label="Year"></select></header>
 <nav id="months"></nav>
 <p class="mute" id="status" role="status">Loading your data…</p>
@@ -69,11 +106,23 @@ const rate=d=>d.rate===undefined||d.rate===""?10:num(d.rate);
 const saving=d=>num(d.gaji)*rate(d)/100;
 function set(id,n){$(id).textContent=rm(n);$(id).classList.toggle("neg",n<-0.004)}
 $("commit").innerHTML=C.map(c=>`<label class="row">${LBL[c]||c}<input data-k="${c}" inputmode="decimal"></label>`).join("");
-$("blocks").innerHTML=B.map((b,i)=>`<section id="b${i}"><div class="row hd"><h2>Days ${b[0]} to ${b[b.length-1]}</h2><span style="font-size:13px">Budget <b id="t${i}"></b></span></div><div class="days">${b.map(d=>`<label>Day ${d}<input data-k="d${d}" inputmode="text"></label>`).join("")}</div><div>Split Purchase (÷${10-i})</div><div class="row" style="margin-bottom:8px"><input data-k="p${i}" inputmode="text" placeholder="Share (÷${10-i})" aria-label="Amount after splitting, Split Purchase (÷${10-i})" style="width:calc(50% - 4px);text-align:left"><span class="mute" id="s${i}"></span></div><div class="row bal"><button type="button" class="clr" data-clr="${i}">Clear entries</button><span>Balance <b id="l${i}"></b></span></div></section>`).join("");
+$("blocks").innerHTML=B.map((b,i)=>`<section id="b${i}"><div class="row hd"><h2>Day ${b[0]} to ${b[b.length-1]}</h2><span style="font-size:13px">Budget <b id="t${i}"></b></span></div><div class="days">${b.map(d=>`<label>Day ${d}<input data-k="d${d}" inputmode="text"></label>`).join("")}</div><div>Split Purchase (÷${10-i})</div><div class="row" style="margin-bottom:8px"><input data-k="p${i}" inputmode="text" placeholder="Share (÷${10-i})" aria-label="Amount after splitting, Split Purchase (÷${10-i})" style="width:calc(50% - 4px);text-align:left"><span class="mute" id="s${i}"></span></div><div class="row bal"><button type="button" class="clr" data-clr="${i}">Clear entries</button><span>Balance <b id="l${i}"></b></span></div></section>`).join("");
 function left(d,i){const share=(num(d.gaji)-saving(d)-C.reduce((a,c)=>a+num(d[c]),0))/10;let c=0,sp=0;for(let j=0;j<=i;j++){sp+=num(d["p"+j])/(10-j);c+=share-sp-B[j].reduce((a,x)=>a+num(d["d"+x]),0)}return c}
+function home(dd,ti,n,bud){
+const H=$("home");if(!H)return;
+const d=new Date(),m=left(dd,9);
+H.classList.toggle("ov",n<0);
+$("hdate").textContent=`${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getDay()]} ${d.getDate()} ${M[d.getMonth()]}`;
+$("gamt").textContent=(n<-0.004?"-":"")+Math.abs(n).toLocaleString("en-MY",{minimumFractionDigits:2,maximumFractionDigits:2});
+$("glbl").textContent=n<-0.004?"over budget":"left today";
+$("hadd").textContent=num(dd.gaji)>0?"Add spending":"Add salary";$("hbl").textContent=`Budget, day ${B[ti][0]} to ${B[ti].at(-1)}`;$("hbv").textContent=rm(bud);$("hsv").textContent=rm(bud-n);
+$("hml").textContent=m<-0.004?"Over this month":"Left this month";$("hmv").textContent=rm(m);
+const net=num(dd.gaji)-saving(dd)-C.reduce((a,c)=>a+num(dd[c]),0),sp=B.reduce((a,b,i)=>a+b.reduce((x,y)=>x+num(dd["d"+y]),0)+num(dd["p"+i]),0),pc=net>0?Math.min(sp/net,1):(sp>0?1:0);
+[...$("segs").children].forEach((p,i)=>{const f=Math.min(Math.max(pc*10-i,0),1);p.classList.add("e");p.style.setProperty("--o",(1-.85*f).toFixed(2))});
+}
 function extra(){
 const ti=B.findIndex(b=>b.includes(now.getDate())),n=left(data[cur.getFullYear()+"-"+String(cur.getMonth()+1).padStart(2,"0")]||{},ti);
-set("today",n);{const dd=data[cur.getFullYear()+"-"+String(cur.getMonth()+1).padStart(2,"0")]||{},sh=(num(dd.gaji)-saving(dd)-C.reduce((a,c)=>a+num(dd[c]),0))/10,bud=sh+(ti?left(dd,ti-1):0);$("todayd").textContent=`Budget ${rm(bud)} minus spent ${rm(bud-n)} = left ${rm(n)}`}$("todayl").textContent=`Left today, days ${B[ti][0]} to ${B[ti].at(-1)} (${M[cur.getMonth()]})`;
+set("today",n);{const dd=data[cur.getFullYear()+"-"+String(cur.getMonth()+1).padStart(2,"0")]||{},sh=(num(dd.gaji)-saving(dd)-C.reduce((a,c)=>a+num(dd[c]),0))/10,bud=sh+(ti?left(dd,ti-1):0);$("todayd").textContent=`Budget ${rm(bud)} minus spent ${rm(bud-n)} = left ${rm(n)}`;home(dd,ti,n,bud)}$("todayl").textContent=`Left today, day ${B[ti][0]} to ${B[ti].at(-1)} (${M[cur.getMonth()]})`;
 const log=data[key()]?.log||[];$("hist").textContent=log.length?"":"Entries you add above appear here.";
 [...log].reverse().forEach(x=>{const row=document.createElement("div");row.className="row";const a=document.createElement("span"),b=document.createElement("span");a.textContent=`${x.day} ${M[month]}${x.note?", "+(OLD[x.note]||x.note):""}${x.pay?" · "+x.pay:""}${x.field[0]==="p"?" (split)":""}`;b.textContent=rm(x.amt);row.append(a,b);$("hist").append(row)});
 }
@@ -174,5 +223,11 @@ $("app").disabled=false;show();
 navigator.storage?.persist?.();
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 show();
-{const sp=document.getElementById("splash");if(sp){const go=()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),500)};sp.onclick=go;setTimeout(go,1900)}}
+{const P=(a,r=92)=>{const t=a*Math.PI/180;return(100+r*Math.cos(t)).toFixed(2)+" "+(100+r*Math.sin(t)).toFixed(2)};
+for(let i=0;i<10;i++){const p=document.createElementNS("http://www.w3.org/2000/svg","path"),a=-90+i*36+2;p.setAttribute("d",`M ${P(a)} A 92 92 0 0 1 ${P(a+32)}`);p.setAttribute("pathLength","1");p.setAttribute("class","seg");p.style.setProperty("--i",i);$("segs").append(p)}calc()}
+{const sp=document.getElementById("splash"),hm=$("home");
+const closeHome=cb=>{if(!hm)return;hm.classList.add("out");setTimeout(()=>{hm.remove();cb&&cb()},350)};
+$("hopen").onclick=()=>closeHome();
+$("hadd").onclick=()=>closeHome(()=>{const el=num((data[cur.getFullYear()+"-"+String(cur.getMonth()+1).padStart(2,"0")]||{}).gaji)>0?$("qamt"):document.querySelector('[data-k="gaji"]');el.scrollIntoView({block:"center"});el.focus()});
+if(sp){const go=()=>{sp.classList.add("out");hm&&hm.classList.add("on");setTimeout(()=>sp.remove(),500)};sp.onclick=go;setTimeout(go,1900)}}
 </script></body></html>
