@@ -27,7 +27,15 @@ label.row{margin:6px 0}label.row input{width:150px}
 #cats,#pay,#spl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#cats button,#pay button,#spl button{font:inherit;font-size:11px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}#cats button[aria-checked=true],#pay button[aria-checked=true],#spl button[aria-checked=true]{background:var(--accent);color:var(--card);border-color:var(--accent)}
 section.now{border:2px solid var(--accent)}
 @media(max-width:480px){.days{grid-template-columns:repeat(2,1fr)}}
-</style></head><body><main>
+#splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;transition:opacity .45s ease}
+#splash.out{opacity:0;pointer-events:none}
+#splash .coin{width:104px;height:104px;border-radius:50%;background:var(--accent);color:var(--card);display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:700;box-shadow:0 0 0 0 var(--accent);animation:spin 1s cubic-bezier(.2,.8,.2,1) both,ring 1.3s ease-out .5s both}
+#splash .st{font-size:20px;font-weight:600;color:var(--ink);animation:rise .6s ease .6s both}
+@keyframes spin{from{transform:scale(.3) rotateY(-540deg);opacity:0}to{transform:scale(1) rotateY(0);opacity:1}}
+@keyframes ring{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}to{box-shadow:0 0 0 22px transparent}}
+@keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#splash{display:none}}
+</style></head><body><div id="splash" aria-hidden="true"><div class="coin">RM</div><div class="st">Expense Tracker</div></div><main>
 <header><h1>Expense Tracker</h1><select id="year" aria-label="Year"></select></header>
 <nav id="months"></nav>
 <p class="mute" id="status" role="status">Loading your data…</p>
@@ -166,4 +174,5 @@ $("app").disabled=false;show();
 navigator.storage?.persist?.();
 if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 show();
+{const sp=document.getElementById("splash");if(sp){const go=()=>{sp.classList.add("out");setTimeout(()=>sp.remove(),500)};sp.onclick=go;setTimeout(go,1900)}}
 </script></body></html>
