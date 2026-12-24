@@ -27,6 +27,16 @@ label.row{margin:6px 0}label.row input{width:150px}
 #cats,#pay,#spl{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}#cats button,#pay button,#spl button{font:inherit;font-size:11px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}#cats button[aria-checked=true],#pay button[aria-checked=true],#spl button[aria-checked=true]{background:var(--accent);color:var(--card);border-color:var(--accent)}
 section.now{border:2px solid var(--accent)}
 @media(max-width:480px){.days{grid-template-columns:repeat(2,1fr)}}
+section{position:relative}
+.hw{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:8px;padding:0;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--mute);font:inherit;font-size:12px;font-weight:700;cursor:pointer;vertical-align:middle}
+.hw.abs{position:absolute;top:12px;right:12px;margin:0}
+#hiw{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+#hiw[hidden]{display:none}
+#hiw .hs{width:100%;max-width:440px;max-height:85vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));animation:hup .25s ease}
+#hiw h3{margin:0 0 8px;font-size:16px}#hiwb{font-size:14px;line-height:1.5}#hiwb ol{margin:6px 0;padding-left:18px}#hiwb p{margin:0 0 8px}
+#hiwok{display:block;width:100%;margin-top:14px;font:inherit;font-weight:600;padding:12px;border:0;border-radius:10px;background:var(--accent);color:var(--card);cursor:pointer}
+@keyframes hup{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){#hiw .hs{animation:none}}
 #bk{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13px}#bk[hidden]{display:none}#bk button{font:inherit;font-size:13px;font-weight:600;padding:7px 10px;border:0;border-radius:6px;background:var(--accent);color:var(--card);cursor:pointer;white-space:nowrap}
 #splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;transition:opacity .45s ease}
 #splash.out{opacity:0;pointer-events:none}
@@ -73,6 +83,7 @@ section.now{border:2px solid var(--accent)}
 <div class="gc"><div class="gr">RM</div><div class="ga" id="gamt">0.00</div><div class="gl" id="glbl">left today</div></div></div>
 <div class="hr r1"><span id="hml">Left this month</span><b id="hmv"></b></div><div class="hr r2"><span id="hbl">Budget</span><b id="hbv"></b></div><div class="hr r3"><span>Spent so far</span><b id="hsv"></b></div>
 <button type="button" class="hb" id="hadd">Add spending</button><button type="button" class="hb" id="hopen">Open tracker</button></div></div>
+<div id="hiw" hidden><div class="hs" role="dialog" aria-modal="true" aria-labelledby="hiwt"><h3 id="hiwt"></h3><div id="hiwb"></div><button type="button" id="hiwok">Got it</button></div></div>
 <main><div id="bk" hidden><span id="bktxt"></span><button type="button" id="bkgo">Back up now</button></div><header><h1>Expense Tracker</h1><select id="year" aria-label="Year"></select></header>
 <nav id="months"></nav>
 <p class="mute" id="status" role="status">Loading your data…</p>
@@ -244,6 +255,21 @@ const closeHome=cb=>{if(!hm)return;hm.classList.add("out");setTimeout(()=>{hm.re
 $("hopen").onclick=()=>closeHome();
 $("hadd").onclick=()=>closeHome(()=>{const el=num((data[cur.getFullYear()+"-"+String(cur.getMonth()+1).padStart(2,"0")]||{}).gaji)>0?$("qamt"):document.querySelector('[data-k="gaji"]');el.scrollIntoView({block:"center"});el.focus()});
 if(sp){const go=()=>{sp.classList.add("out");hm&&hm.classList.add("on");setTimeout(()=>sp.remove(),500)};sp.onclick=go;setTimeout(go,1900)}}
+const HELP={
+final:["Left to spend this month","<p>The money you still have for the whole month.</p><p>It is your salary, minus savings and commitments, minus everything you have spent so far. If it turns red, you have spent more than your budget.</p>"],
+today:["Left today","<p>The balance of the part of the month you are in now. Each part covers about 3 days.</p><p>It is that part’s budget (a tenth of your monthly money, plus anything left over from earlier parts) minus what you have spent in it. It changes each time you add spending.</p>"],
+add:["Add spending","<p>Use this to record what you spend. Pick the day, a category and how you paid (CC or DB), type the amount and tap Add.</p><p>Amounts over RM100 are split automatically over this part and the parts after it. Choose Split: Yes to split a smaller amount, or No to keep a big one in the day.</p>"],
+hist:["History","<p>The spending you added with the Add spending box, with the day, category and how you paid.</p><p>Tap Undo last entry to remove the latest one if you made a mistake. Amounts typed straight into the day boxes are not listed here.</p>"],
+daily:["Daily spending","<p><b>How your budget is divided</b></p><ol><li>Salary minus savings (10% unless you change it) is your <b>Net</b>.</li><li>Net minus your <b>Commitments</b> is the money you can spend this month.</li><li>That money is divided into <b>10 equal parts</b>. Each part covers about 3 days.</li><li>A part’s <b>Budget</b> is its share plus any money left over from the part before. If you overspent before, that amount is taken off.</li><li><b>Balance</b> is the Budget minus what you spent in that part. Green means money left, white means none left, red means overspent.</li><li>For a big purchase, use <b>Split Purchase</b> to share it over that part and the parts after it.</li></ol><p>Example: RM 3,000 salary, RM 300 savings and RM 600 commitments leaves RM 2,100. Divided by 10, each part gets RM 210.</p>"]};
+let hwBtn=null;
+const closeHelp=()=>{$("hiw").hidden=true;hwBtn&&hwBtn.focus()};
+const addHelp=(host,key,abs)=>{const b=document.createElement("button");b.type="button";b.className="hw"+(abs?" abs":"");b.textContent="?";b.title="How it works";b.setAttribute("aria-label","How it works: "+HELP[key][0]);
+b.onclick=()=>{hwBtn=b;$("hiwt").textContent=HELP[key][0];$("hiwb").innerHTML=HELP[key][1];$("hiw").hidden=false;$("hiwok").focus()};host.append(b)};
+addHelp($("final").parentElement,"final",true);addHelp($("todayl").parentElement,"today",true);
+addHelp($("qadd").parentElement.querySelector("h2"),"add");addHelp($("hist").parentElement.querySelector("h2"),"hist");
+addHelp([...document.querySelectorAll("h2")].find(h=>h.textContent==="Daily spending"),"daily");
+$("hiwok").onclick=closeHelp;$("hiw").onclick=e=>{if(e.target===$("hiw"))closeHelp()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("hiw").hidden)closeHelp()});
 document.querySelectorAll('input:not([type=file])').forEach(i=>i.setAttribute("enterkeyhint","enter"));
 document.addEventListener("keydown",e=>{if(e.key!=="Enter"||!e.target.matches||!e.target.matches("input"))return;e.preventDefault();if(e.target.id==="qamt")$("qadd").click();else e.target.blur()});
 </script></body></html>
