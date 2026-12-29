@@ -1,13 +1,12 @@
-EXPENSE TRACKER - OFFLINE APP (Android)
+EXPENSE TRACKER - 7-PART TRIAL (separate from your main app)
 
-1. Put these files online once (free):
-   - Netlify Drop: go to app.netlify.com/drop, drag the whole unzipped folder in.
-     Create a free account if it asks, so the site stays online.
-   - or GitHub Pages: upload the files to a public repository and turn on Pages.
-2. On your Android phone, open the website address in Chrome.
-3. Wait a few seconds with internet on, so the app saves itself to the phone.
-4. Tap the menu (three dots) > "Install app" or "Add to Home screen".
-5. Open it from the new home screen icon. It now works without internet.
+Put this in a NEW GitHub repository (for example "expenses-trial-7").
+Do NOT upload it into the repository of your main app, or it will replace your current version.
 
-Your entries are saved on this phone only. Use "Save backup file" often.
-Clearing Chrome data or uninstalling the app deletes the entries.
+1. github.com > + > New repository. Name: expenses-trial-7. Public. Create.
+2. Add file > Upload files. Select all the files in this folder (not the zip). Commit changes.
+3. Settings > Pages > Source: Deploy from a branch > main > / (root) > Save.
+4. After 1-2 minutes your link is: https://YOURUSERNAME.github.io/expenses-trial-7/
+5. Open it in Chrome (Android) or Safari (iPhone) and add it to your home screen.
+
+It keeps its own data, separate from your main app. Entries do not carry over.
