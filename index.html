@@ -29,7 +29,7 @@ section.now{border:2px solid var(--accent)}
 @media(max-width:480px){.days{grid-template-columns:repeat(2,1fr)}}
 section{position:relative}
 .hw{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;margin-left:8px;padding:0;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--mute);font:inherit;font-size:12px;font-weight:700;cursor:pointer;vertical-align:middle}
-.hw.abs{position:absolute;top:12px;right:12px;margin:0}
+.mute .hw{margin-top:-3px;margin-bottom:-3px}.hw.abs{position:absolute;top:12px;right:12px;margin:0}
 #hiw{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 #hiw[hidden]{display:none}
 #hiw .hs{width:100%;max-width:440px;max-height:85vh;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px 16px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));animation:hup .25s ease}
@@ -40,11 +40,14 @@ section{position:relative}
 #bk{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--accent);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:13px}#bk[hidden]{display:none}#bk button{font:inherit;font-size:13px;font-weight:600;padding:7px 10px;border:0;border-radius:6px;background:var(--accent);color:var(--card);cursor:pointer;white-space:nowrap}
 #splash{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;transition:opacity .45s ease}
 #splash.out{opacity:0;pointer-events:none}
-#splash .coin{width:104px;height:104px;border-radius:50%;background:var(--accent);color:var(--card);display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:800;box-shadow:0 0 0 0 var(--accent);animation:spin 1s cubic-bezier(.2,.8,.2,1) both,ring 1.3s ease-out .5s both}
+#splash .coin{width:104px;height:104px;border-radius:50%;background:var(--accent);color:var(--card);display:flex;align-items:center;justify-content:center;font-size:38px;font-weight:800;position:relative;will-change:transform,opacity;animation:spin 1s cubic-bezier(.2,.8,.2,1) both}
+#splash .coin::after{content:"";position:absolute;inset:0;border-radius:50%;border:6px solid var(--accent);opacity:0;will-change:transform,opacity;animation:ring 1.3s ease-out .5s both}
 #splash .st{font-size:20px;font-weight:600;color:var(--ink);animation:rise .6s ease .6s both}
-@keyframes spin{from{transform:scale(.3) rotateY(-540deg);opacity:0}to{transform:scale(1) rotateY(0);opacity:1}}
-@keyframes ring{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}to{box-shadow:0 0 0 22px transparent}}
+@keyframes spin{from{transform:scale(.3) rotate(-360deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+@keyframes ring{from{transform:scale(1);opacity:.55}to{transform:scale(1.42);opacity:0}}
 @keyframes rise{from{transform:translateY(12px);opacity:0}to{transform:none;opacity:1}}
+.ios #home.on .seg{stroke-dasharray:none;stroke-dashoffset:0;animation:hsegin .4s ease calc(.5s + var(--i)*.06s) both}.ios #home .orb{display:none}
+@keyframes hsegin{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){#splash{display:none}}
 #home{position:fixed;inset:0;z-index:90;background:var(--bg);overflow:auto;display:none;padding:calc(18px + env(safe-area-inset-top,0px)) 20px calc(22px + env(safe-area-inset-bottom,0px));transition:opacity .35s ease}
 #home.on{display:block}#home.out{opacity:0;pointer-events:none}
@@ -58,7 +61,7 @@ section{position:relative}
 #home .disc{fill:var(--accent);transform-origin:100px 100px}#home.ov .disc{fill:var(--bad)}
 #home .orb{fill:none;stroke:var(--ink);stroke-width:7;transform-origin:100px 100px;opacity:0}
 #home .gc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--card);text-align:center;font-weight:800}
-#home .gr{font-size:37px}#home .ga{font-size:35px;opacity:0}#home .gl{font-size:14px;font-weight:800;opacity:0}
+#home .gr{font-size:15px;transform:translateY(34px) scale(2.47);will-change:transform}#home .ga{font-size:35px;opacity:0}#home .gl{font-size:14px;font-weight:800;opacity:0}
 #home .hr{display:flex;justify-content:space-between;align-items:center;font-size:14px;margin:9px 0;opacity:0}
 #home .hr span{color:var(--mute)}
 #home .hb{display:block;width:100%;font:inherit;font-size:16px;font-weight:600;padding:14px;border-radius:10px;margin-top:12px;cursor:pointer;opacity:0}
@@ -67,7 +70,7 @@ section{position:relative}
 @keyframes hfade{to{opacity:1}}
 @keyframes hpop{from{transform:scale(.45);opacity:0}to{transform:none;opacity:1}}
 @keyframes hdraw{to{stroke-dashoffset:0}}@keyframes hfadeo{from{stroke-opacity:1}to{stroke-opacity:var(--o,1)}}
-@keyframes hshrink{to{font-size:15px}}
+@keyframes hshrink{to{transform:none}}
 @keyframes horbit{to{transform:rotate(360deg)}}
 #home.on .hh{animation:hrise .5s ease .15s forwards}
 #home.on .disc{animation:hpop .7s cubic-bezier(.2,.8,.2,1) both}
@@ -77,7 +80,7 @@ section{position:relative}
 #home.on .orb{stroke-dasharray:5 95;animation:hfade .4s ease 1.4s forwards,horbit 6s linear 1.4s infinite}
 #home.on .r1{animation:hrise .5s ease 1.3s forwards}#home.on .r2{animation:hrise .5s ease 1.4s forwards}#home.on .r3{animation:hrise .5s ease 1.5s forwards}
 #home.on #hadd{animation:hrise .5s ease 1.6s forwards}#home.on #hopen{animation:hrise .5s ease 1.7s forwards}
-@media(prefers-reduced-motion:reduce){#home .hh,#home .hr,#home .hb,#home .ga,#home .gl{animation:none!important;opacity:1!important}#home .seg{animation:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important}#home .disc,#home .orb{animation:none!important}#home .orb{display:none}#home .gr{font-size:15px!important;animation:none!important}}
+@media(prefers-reduced-motion:reduce){#home .hh,#home .hr,#home .hb,#home .ga,#home .gl{animation:none!important;opacity:1!important}#home .seg{animation:none!important;stroke-dasharray:none!important;stroke-dashoffset:0!important}#home .disc,#home .orb{animation:none!important}#home .orb{display:none}#home .gr{transform:none!important;font-size:15px!important;animation:none!important}}
 </style></head><body><div id="splash" aria-hidden="true"><div class="coin">RM</div><div class="st">Expense Tracker</div></div><div id="home" aria-label="Summary"><div class="in"><div class="hh"><b>Expense Tracker</b><span id="hdate"></span></div>
 <div class="gauge"><svg viewBox="0 0 200 200" aria-hidden="true"><g id="segs"></g><circle class="disc" cx="100" cy="100" r="78"/><circle class="orb" cx="100" cy="100" r="92" pathLength="100"/></svg>
 <div class="gc"><div class="gr">RM</div><div class="ga" id="gamt">0.00</div><div class="gl" id="glbl">left today</div></div></div>
@@ -88,7 +91,7 @@ section{position:relative}
 <nav id="months"></nav>
 <p class="mute" id="status" role="status">Loading your data…</p>
 <fieldset id="app" style="border:0;padding:0;margin:0;min-width:0" disabled>
-<section><div class="mute" id="todayl"></div><div class="big" id="today"></div><div class="mute" id="todayd"></div></section>
+<section><div class="mute" id="todayl"><span id="todayt"></span></div><div class="big" id="today"></div><div class="mute" id="todayd"></div></section>
 
 <section><div class="mute">Left to spend this month</div><div class="big" id="final"></div><div class="mute" id="summary"></div></section>
 <section><h2 style="font-size:16px">Income and savings</h2>
@@ -105,8 +108,8 @@ section{position:relative}
 <div id="blocks"></div><button id="backup" type="button" style="font:inherit;width:100%;padding:8px;margin:4px 0;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer">Export to Excel (CSV)</button><button id="jsave" type="button" style="font:inherit;width:100%;padding:8px;margin:4px 0;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer">Save backup file</button><button id="jshare" type="button" style="font:inherit;width:100%;padding:8px;margin:4px 0;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer">Share backup (Google Drive)</button><button id="jload" type="button" style="font:inherit;width:100%;padding:8px;margin:4px 0;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);cursor:pointer">Restore from backup file</button><input type="file" id="jfile" accept=".json,.txt,application/json,text/plain" hidden><div class="mute" id="bmsg" role="status"></div></fieldset></main>
 <script>
 const CAT=["Food","Fuel","Groceries","Mobile Data","Netball","Online Shopping","Retail","TNG"],OLD={Makan:"Food","Barang Basah":"Groceries","Barang basah":"Groceries",Minyak:"Fuel"},PAY=["CC","DB"],M="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "),C=["Kereta","Bil Api","Bil Air","Wifi","Zakat"],LBL={Kereta:"Car","Bil Api":"Electricity Bill","Bil Air":"Water Bill"},
-B=[[29,30,31,1],[2,3,4],[5,6,7],[8,9,10],[11,12,13],[14,15,16],[17,18,19],[20,21,22],[23,24,25],[26,27,28]];
-const $=i=>document.getElementById(i),cycle=d=>new Date(d.getFullYear(),d.getMonth()+(d.getDate()>=29?1:0),1);
+B=[[28,29,30,31],[1,2,3],[4,5,6],[7,8,9],[10,11,12],[13,14,15],[16,17,18],[19,20,21],[22,23,24],[25,26,27]];
+const $=i=>document.getElementById(i),cycle=d=>new Date(d.getFullYear(),d.getMonth()+(d.getDate()>=28?1:0),1);
 let now=new Date(),cur=cycle(now);
 let year=cur.getFullYear(),month=cur.getMonth(),data={},col=null;
 const key=(m=month)=>year+"-"+String(m+1).padStart(2,"0");
@@ -140,7 +143,7 @@ $("bktxt").textContent=m.last?`Your last backup was ${days} days ago.`:"You have
 }
 function extra(){bkCheck();
 const ti=B.findIndex(b=>b.includes(now.getDate())),n=left(data[cur.getFullYear()+"-"+String(cur.getMonth()+1).padStart(2,"0")]||{},ti);
-set("today",n);{const dd=data[cur.getFullYear()+"-"+String(cur.getMonth()+1).padStart(2,"0")]||{},sh=(num(dd.gaji)-saving(dd)-C.reduce((a,c)=>a+num(dd[c]),0))/10,bud=sh+(ti?left(dd,ti-1):0);$("todayd").textContent=`Budget ${rm(bud)} minus spent ${rm(bud-n)} = left ${rm(n)}`;home(dd,ti,n,bud)}$("todayl").textContent=`Left today, day ${B[ti][0]} to ${B[ti].at(-1)} (${M[cur.getMonth()]})`;
+set("today",n);{const dd=data[cur.getFullYear()+"-"+String(cur.getMonth()+1).padStart(2,"0")]||{},sh=(num(dd.gaji)-saving(dd)-C.reduce((a,c)=>a+num(dd[c]),0))/10,bud=sh+(ti?left(dd,ti-1):0);$("todayd").textContent=`Budget ${rm(bud)} minus spent ${rm(bud-n)} = left ${rm(n)}`;home(dd,ti,n,bud)}$("todayt").textContent=`Left today, day ${B[ti][0]} to ${B[ti].at(-1)} (${M[cur.getMonth()]})`;
 const log=data[key()]?.log||[];$("hist").textContent=log.length?"":"Entries you add above appear here.";
 [...log].reverse().forEach(x=>{const row=document.createElement("div");row.className="row";const a=document.createElement("span"),b=document.createElement("span");a.textContent=`${x.day} ${M[month]}${x.note?", "+(OLD[x.note]||x.note):""}${x.pay?" · "+x.pay:""}${x.field[0]==="p"?" (split)":""}`;b.textContent=rm(x.amt);row.append(a,b);$("hist").append(row)});
 }
@@ -157,7 +160,7 @@ function show(){
 [...$("months").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===month));
 const d=data[key()]||{};
 document.querySelectorAll("[data-k]").forEach(e=>e.value=d[e.dataset.k]??"");
-const here=year===cur.getFullYear()&&month===cur.getMonth(),t=now.getDate()>=29?29:now.getDate();
+const here=year===cur.getFullYear()&&month===cur.getMonth(),t=now.getDate()>=28?28:now.getDate();
 B.forEach((b,i)=>$("b"+i).classList.toggle("now",here&&b.includes(t)));
 const o=prev();["gaji","Bil Api","Bil Air","Zakat"].forEach(c=>document.querySelector(`[data-k="${c}"]`).placeholder=o[c]?"Last: "+o[c]:"");
 $("umsg").textContent=$("qmsg").textContent="";
@@ -250,6 +253,7 @@ if("serviceWorker" in navigator){const had=!!navigator.serviceWorker.controller;
 show();
 {const P=(a,r=92)=>{const t=a*Math.PI/180;return(100+r*Math.cos(t)).toFixed(2)+" "+(100+r*Math.sin(t)).toFixed(2)};
 for(let i=0;i<10;i++){const p=document.createElementNS("http://www.w3.org/2000/svg","path"),a=-90+i*36+2;p.setAttribute("d",`M ${P(a)} A 92 92 0 0 1 ${P(a+32)}`);p.setAttribute("pathLength","1");p.setAttribute("class","seg");p.style.setProperty("--i",i);$("segs").append(p)}calc()}
+if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1))document.documentElement.classList.add("ios");
 {const sp=document.getElementById("splash"),hm=$("home");
 const closeHome=cb=>{if(!hm)return;hm.classList.add("out");setTimeout(()=>{hm.remove();cb&&cb()},350)};
 $("hopen").onclick=()=>closeHome();
@@ -265,7 +269,7 @@ let hwBtn=null;
 const closeHelp=()=>{$("hiw").hidden=true;hwBtn&&hwBtn.focus()};
 const addHelp=(host,key,abs)=>{const b=document.createElement("button");b.type="button";b.className="hw"+(abs?" abs":"");b.textContent="?";b.title="How it works";b.setAttribute("aria-label","How it works: "+HELP[key][0]);
 b.onclick=()=>{hwBtn=b;$("hiwt").textContent=HELP[key][0];$("hiwb").innerHTML=HELP[key][1];$("hiw").hidden=false;$("hiwok").focus()};host.append(b)};
-addHelp($("final").parentElement,"final",true);addHelp($("todayl").parentElement,"today",true);
+addHelp($("final").parentElement.firstElementChild,"final");addHelp($("todayl"),"today");
 addHelp($("qadd").parentElement.querySelector("h2"),"add");addHelp($("hist").parentElement.querySelector("h2"),"hist");
 addHelp([...document.querySelectorAll("h2")].find(h=>h.textContent==="Daily spending"),"daily");
 $("hiwok").onclick=closeHelp;$("hiw").onclick=e=>{if(e.target===$("hiw"))closeHelp()};
